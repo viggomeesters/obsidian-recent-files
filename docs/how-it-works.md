@@ -1,0 +1,44 @@
+# How it works
+
+## What is stored
+
+`<vault>/.obsidian/plugins/recently-opened/data.json` holds one ordered list of vault paths, most recently opened first:
+
+```json
+{
+  "files": ["Trip to Lisbon.md", "recipes/Sourdough recipe.md"]
+}
+```
+
+The list holds at most 50 paths (`MAX_FILES` in `src/list.ts`). There is no setting for it. The file is written each time the list changes, one write after the other.
+
+## Events
+
+| Event | What happens to the list |
+| --- | --- |
+| A file is opened (`workspace` `file-open`) | Its path moves to the top; it is listed once. Past 50, the oldest path drops off. |
+| A file is renamed or moved (`vault` `rename`) | Its path is replaced in place, so the row keeps its position. |
+| A folder is renamed or moved | Every listed path inside it gets the new folder path. |
+| A file or folder is deleted (`vault` `delete`) | The path, and every listed path inside the folder, is removed. |
+| Obsidian starts | Paths that are no longer a file (deleted while the app was closed) are removed. |
+| `data.json` changes from outside (a sync service) | The list is read again. |
+
+Any kind of file that opens in a tab counts, not only notes. Notes show without `.md`; other files show with their extension. The full path is the tooltip.
+
+The rules are pure functions in `src/list.ts`, free of Obsidian, with tests in `test/list.test.ts`.
+
+## The view
+
+The view (`src/view.ts`) draws the list from path lookups only: at most 50 calls to `vault.getFileByPath`. It never lists the vault or reads a file. A path that is not a file at that moment is skipped. The row of the active file is highlighted.
+
+After a delete or rename the view is redrawn once the burst of events has settled (20 ms), also when the list itself did not change: when a folder is renamed, the files in it get their new path just after the folder's own event.
+
+A click opens the file in the current tab; Ctrl/Cmd-click opens it in a new tab.
+
+## Where the view sits
+
+The first time the plugin runs in a vault (there is no `data.json` yet) it adds the view to the left sidebar. After that the workspace layout is yours: move the view, or close it and bring it back with the command **Show the list**. The plugin does not re-add a view you closed.
+
+## What it does not do
+
+No settings, no filters, no pinning, no clearing, no file menu on the rows, no network access.
