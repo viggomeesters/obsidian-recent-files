@@ -1,0 +1,6 @@
+/* The rows use Obsidian's own tree-item classes, so they follow the theme. */
+.recently-opened-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
