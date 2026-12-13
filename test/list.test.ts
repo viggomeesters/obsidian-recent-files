@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existing, MAX_FILES, opened, parseStored, removed, renamed, sameList } from "../src/list.ts";
+import { MAX_FILES, opened, parseStored, removed, renamed, sameList } from "../src/list.ts";
 
 test("an opened file goes to the top", () => {
 	assert.deepEqual(opened(["a.md", "b.md"], "c.md"), ["c.md", "a.md", "b.md"]);
@@ -45,13 +45,6 @@ test("a rename onto a listed path leaves one entry", () => {
 
 test("a rename of a file that is not listed changes nothing", () => {
 	assert.deepEqual(renamed(["a.md"], "x.md", "y.md"), ["a.md"]);
-});
-
-test("only paths that still are a file are kept", () => {
-	assert.deepEqual(
-		existing(["a.md", "gone.md", "b.md"], (p) => p !== "gone.md"),
-		["a.md", "b.md"],
-	);
 });
 
 test("stored data of the wrong shape gives an empty list", () => {

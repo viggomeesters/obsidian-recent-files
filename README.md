@@ -36,7 +36,7 @@ There is no release yet, so installing is copying three files:
 
 1. Build the plugin: `npm ci && npm run build`.
 2. Copy `main.js`, `manifest.json` and `styles.css` to `<your vault>/.obsidian/plugins/recently-opened/`.
-3. Enable **Recently Opened** under *Settings → Community plugins*. The panel appears in the left sidebar; open a few notes and they show up.
+3. Enable **Recently Opened** under *Settings → Community plugins*. A clock tab is added to the left sidebar; open a few notes and they show up there.
 
 Closed the panel? The command **Recently Opened: Show the list** brings it back. Ctrl/Cmd-click a row to open it in a new tab.
 

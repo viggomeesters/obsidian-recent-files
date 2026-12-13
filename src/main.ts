@@ -1,5 +1,5 @@
 import { debounce, Plugin } from "obsidian";
-import { existing, opened, parseStored, removed, renamed, sameList, type Stored } from "./list.ts";
+import { opened, parseStored, removed, renamed, sameList, type Stored } from "./list.ts";
 import { RecentView, VIEW_TYPE } from "./view.ts";
 
 export default class RecentlyOpened extends Plugin {
@@ -22,9 +22,16 @@ export default class RecentlyOpened extends Plugin {
 	);
 
 	async onload(): Promise<void> {
-		const raw: unknown = await this.loadData();
-		const firstRun = raw === null || raw === undefined;
+		let raw: unknown = null;
+		let firstRun = false;
+		try {
+			raw = await this.loadData();
+			firstRun = raw === null || raw === undefined;
+		} catch (error: unknown) {
+			console.error("Recently Opened: could not read the list; starting empty", error);
+		}
 		this.paths = parseStored(raw);
+		this.register(() => this.refreshViews.cancel());
 		this.registerView(VIEW_TYPE, (leaf) => new RecentView(leaf, this));
 		this.addCommand({
 			id: "show",
@@ -54,8 +61,6 @@ export default class RecentlyOpened extends Plugin {
 		);
 
 		workspace.onLayoutReady(() => {
-			// Files deleted while the app was closed.
-			this.setPaths(existing(this.paths, (path) => vault.getFileByPath(path) !== null));
 			// Only the very first time: after that the place of the view, or its absence, is the user's
 			// layout. (Checking for an open view here instead would add a second one when the plugin is
 			// switched off and on, because the app brings the existing one back a moment later.)
@@ -68,7 +73,16 @@ export default class RecentlyOpened extends Plugin {
 
 	/** data.json was changed from outside, for example by a sync service. */
 	async onExternalSettingsChange(): Promise<void> {
-		const raw: unknown = await this.loadData();
+		// First let our own writes land, then read; a file opened during the read wins over what was read.
+		await this.saving;
+		const before = this.paths;
+		let raw: unknown;
+		try {
+			raw = await this.loadData();
+		} catch {
+			return; // half-written by the sync service; the next change is read again
+		}
+		if (this.paths !== before) return;
 		this.paths = parseStored(raw);
 		this.refreshViews();
 	}
@@ -77,7 +91,6 @@ export default class RecentlyOpened extends Plugin {
 		if (sameList(next, this.paths)) return;
 		this.paths = next;
 		this.save();
-		this.refreshViews();
 	}
 
 	private save(): void {

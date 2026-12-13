@@ -43,11 +43,6 @@ export function renamed(paths: readonly string[], oldPath: string, newPath: stri
 	return [...new Set(moved)];
 }
 
-/** Keeps only the paths that still are a file, for files that went away while the app was closed. */
-export function existing(paths: readonly string[], isFile: (path: string) => boolean): string[] {
-	return paths.filter(isFile);
-}
-
 export function sameList(a: readonly string[], b: readonly string[]): boolean {
 	return a.length === b.length && a.every((p, i) => p === b[i]);
 }
