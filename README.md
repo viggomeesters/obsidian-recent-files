@@ -5,7 +5,7 @@
 <p align="center">
   <a href="#get-started"><b>Get started</b></a> ·
   <a href="LICENSE">MIT license</a> ·
-  Status: works, install from source (no release yet)
+  <a href="https://github.com/viggomeesters/obsidian-recent-files/releases/latest">Latest release</a>
 </p>
 
 ## See it
@@ -32,10 +32,10 @@ There is nothing to set up and there are no settings.
 
 ## Get started
 
-There is no release yet, so installing is copying three files:
+The plugin is not in Obsidian's community directory, so installing is copying three files:
 
-1. Clone this repository (`git clone https://github.com/viggomeesters/obsidian-recent-files`) and build the plugin in it: `npm ci && npm run build` (needs Node.js 22.18 or later).
-2. Copy `main.js`, `manifest.json` and `styles.css` to `<your vault>/.obsidian/plugins/recently-opened/`.
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/viggomeesters/obsidian-recent-files/releases/latest).
+2. Put them in a new folder `<your vault>/.obsidian/plugins/recently-opened/`.
 3. Enable **Recently Opened** under *Settings → Community plugins* (needs Obsidian 1.15.1 or later). A clock tab is added to the left sidebar; open a few notes and they show up there.
 
 Closed the panel? The command **Recently Opened: Show the list** brings it back. Ctrl/Cmd-click a row to open it in a new tab. The list also works from the keyboard: Tab or the arrow keys move between rows, Enter opens the file and Ctrl/Cmd+Enter opens it in a new tab.
@@ -51,6 +51,6 @@ The plugin listens to Obsidian's own events for a file being opened, renamed and
 
 ## Status and privacy
 
-In use in the maintainer's own vault; no release and no listing in the community directory yet. Changes are in the [changelog](CHANGELOG.md).
+Released on GitHub and in use in the maintainer's own vault; not listed in the community directory. Changes are in the [changelog](CHANGELOG.md); building from source is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The plugin has no network access and no telemetry. The only thing it stores is the list of paths, inside your vault. Security reports: see [SECURITY.md](SECURITY.md). Taking part: the [code of conduct](CODE_OF_CONDUCT.md). Licensed under [MIT](LICENSE).

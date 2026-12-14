@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The plugin has no release yet. Once it has, only the latest release is supported.
+Only the latest [release](https://github.com/viggomeesters/obsidian-recent-files/releases/latest) is supported.
 
 ## Reporting a vulnerability
 
