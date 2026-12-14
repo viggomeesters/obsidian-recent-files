@@ -5,7 +5,7 @@
 <p align="center">
   <a href="#get-started"><b>Get started</b></a> ·
   <a href="LICENSE">MIT license</a> ·
-  Status: in use, no release yet
+  Status: works, install from source (no release yet)
 </p>
 
 ## See it
@@ -34,7 +34,7 @@ There is nothing to set up and there are no settings.
 
 There is no release yet, so installing is copying three files:
 
-1. Build the plugin: `npm ci && npm run build`.
+1. Clone this repository and build the plugin in it: `npm ci && npm run build` (needs Node.js 22.18 or later).
 2. Copy `main.js`, `manifest.json` and `styles.css` to `<your vault>/.obsidian/plugins/recently-opened/`.
 3. Enable **Recently Opened** under *Settings → Community plugins*. A clock tab is added to the left sidebar; open a few notes and they show up there.
 
@@ -53,4 +53,4 @@ The plugin listens to Obsidian's own events for a file being opened, renamed and
 
 In use in the maintainer's own vault; no release and no listing in the community directory yet. Changes are in the [changelog](CHANGELOG.md).
 
-The plugin has no network access and no telemetry. The only thing it stores is the list of paths, inside your vault. Security reports: see [SECURITY.md](SECURITY.md). Licensed under [MIT](LICENSE).
+The plugin has no network access and no telemetry. The only thing it stores is the list of paths, inside your vault. Security reports: see [SECURITY.md](SECURITY.md). Taking part: the [code of conduct](CODE_OF_CONDUCT.md). Licensed under [MIT](LICENSE).

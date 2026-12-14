@@ -1,6 +1,6 @@
 # Screenshots
 
-The images in `docs/images/` are captures of the running plugin in a test vault with made-up notes, never of a personal vault. `hero.svg` is drawn by hand; edit the file to change it.
+The images in `docs/images/` are captures of the running plugin in a test vault with made-up notes, never of a personal vault. `hero.svg` is drawn by hand; edit the file to change it. `social-preview.png` (1280×640) is that hero on its background colour, for the repository's social preview under *Settings → General*; after a change to the hero, render it again with a headless browser at that size.
 
 | Image | Shows |
 | --- | --- |
