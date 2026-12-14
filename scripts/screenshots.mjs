@@ -50,7 +50,7 @@ const before = await run(`(async () => {
 try {
 	for (const [file, theme] of [["panel-dark.png", "obsidian"], ["panel-light.png", "moonstone"]]) {
 		await run(`(async () => { app.changeTheme("${theme}"); await sleep(700); })()`);
-		const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 760, height: 430, scale: 1 } });
+		const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 760, height: 260, scale: 1 } });
 		writeFileSync(new URL(file, out), Buffer.from(shot.data, "base64"));
 		console.log(`wrote docs/images/${file}`);
 	}
