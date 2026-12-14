@@ -2,7 +2,7 @@
   "id": "recently-opened",
   "name": "Recently Opened",
   "version": "0.1.0",
-  "minAppVersion": "1.8.7",
+  "minAppVersion": "1.15.1",
   "description": "A sidebar list of the files you opened last.",
   "author": "viggomeesters",
   "authorUrl": "https://github.com/viggomeesters",

@@ -36,9 +36,9 @@ There is no release yet, so installing is copying three files:
 
 1. Clone this repository (`git clone https://github.com/viggomeesters/obsidian-recent-files`) and build the plugin in it: `npm ci && npm run build` (needs Node.js 22.18 or later).
 2. Copy `main.js`, `manifest.json` and `styles.css` to `<your vault>/.obsidian/plugins/recently-opened/`.
-3. Enable **Recently Opened** under *Settings → Community plugins*. A clock tab is added to the left sidebar; open a few notes and they show up there.
+3. Enable **Recently Opened** under *Settings → Community plugins* (needs Obsidian 1.15.1 or later). A clock tab is added to the left sidebar; open a few notes and they show up there.
 
-Closed the panel? The command **Recently Opened: Show the list** brings it back. Ctrl/Cmd-click a row to open it in a new tab.
+Closed the panel? The command **Recently Opened: Show the list** brings it back. Ctrl/Cmd-click a row to open it in a new tab. The list also works from the keyboard: Tab or the arrow keys move between rows, Enter opens the file and Ctrl/Cmd+Enter opens it in a new tab.
 
 ## Under the hood
 
