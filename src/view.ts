@@ -16,7 +16,8 @@ export class RecentView extends ItemView {
 			const focused = this.contentEl.doc.activeElement;
 			const path = focused && this.contentEl.contains(focused) ? focused.getAttribute("data-path") : null;
 			const file = path === null ? null : this.app.vault.getFileByPath(path);
-			if (!file) return true;
+			// No row has the focus: the key combination does nothing here (it is still taken).
+			if (!file) return;
 			void this.app.workspace.getLeaf("tab").openFile(file);
 			return false;
 		});
@@ -43,8 +44,14 @@ export class RecentView extends ItemView {
 	renderList(): void {
 		const el = this.contentEl;
 		// A redraw must not take the keyboard focus away from the list.
+		// It goes back to the row of the same file, or (the file was renamed or deleted) the same position.
 		const focused = el.doc.activeElement;
-		const focusedPath = focused && el.contains(focused) ? focused.getAttribute("data-path") : null;
+		const hadFocus = focused !== null && el.contains(focused) && focused.hasAttribute("data-path");
+		const focusedPath = hadFocus ? focused.getAttribute("data-path") : null;
+		const focusedIndex = hadFocus
+			? Array.from(el.querySelectorAll(".recently-opened-row")).indexOf(focused)
+			: -1;
+		const rows: HTMLElement[] = [];
 		el.empty();
 		const active = this.app.workspace.getActiveFile()?.path;
 		let shown = 0;
@@ -67,17 +74,20 @@ export class RecentView extends ItemView {
 				void this.app.workspace.getLeaf(Keymap.isModEvent(evt)).openFile(file);
 			});
 			self.addEventListener("keydown", (evt) => {
-				if (evt.key === "Enter") {
+				if (evt.key === "Enter" && !evt.shiftKey && !evt.altKey && !evt.ctrlKey && !evt.metaKey) {
 					// Plain Enter; with Ctrl/Cmd it goes to the view's scope instead.
 					evt.preventDefault();
 					void this.app.workspace.getLeaf(false).openFile(file);
 				} else if (evt.key === "ArrowDown" || evt.key === "ArrowUp") {
 					evt.preventDefault();
-					const rows = Array.from(el.querySelectorAll<HTMLElement>(".recently-opened-row"));
 					rows[rows.indexOf(self) + (evt.key === "ArrowDown" ? 1 : -1)]?.focus();
 				}
 			});
-			if (path === focusedPath) self.focus();
+			rows.push(self);
+		}
+		if (hadFocus) {
+			const target = rows.find((r) => r.getAttribute("data-path") === focusedPath) ?? rows[Math.min(focusedIndex, rows.length - 1)];
+			target?.focus({ preventScroll: true });
 		}
 		if (shown === 0) el.createDiv({ cls: "pane-empty", text: "No files opened yet." });
 	}

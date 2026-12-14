@@ -1,10 +1,10 @@
-/* The rows use Obsidian's own tree-item classes, so they follow the theme. */
 /* Keyboard focus on a row (Tab or the arrow keys). */
 .recently-opened-row:focus-visible {
 	outline: 2px solid var(--interactive-accent);
 	outline-offset: -2px;
 }
 
+/* The rows use Obsidian's own tree-item classes, so they follow the theme. */
 .recently-opened-name {
 	overflow: hidden;
 	text-overflow: ellipsis;

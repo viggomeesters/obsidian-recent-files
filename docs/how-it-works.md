@@ -34,7 +34,7 @@ After a delete or rename the view is redrawn once the burst of events has settle
 
 A click opens the file in the current tab; Ctrl/Cmd-click opens it in a new tab.
 
-Every row can take the keyboard focus (`tabindex="0"`), shown by an outline. Tab and Shift+Tab, or the up and down arrows, move between rows; Enter opens the focused file and Ctrl/Cmd+Enter opens it in a new tab. Ctrl/Cmd+Enter is registered on the view's own key scope, because the app takes that key combination before a listener on a row sees it; the other keys are plain `keydown` listeners on the rows. A redraw puts the focus back on the row of the same file.
+Every row can take the keyboard focus (`tabindex="0"`), shown by an outline. Tab and Shift+Tab, or the up and down arrows, move between rows; Enter opens the focused file and Ctrl/Cmd+Enter opens it in a new tab. Ctrl/Cmd+Enter is registered on the view's own key scope, because the app takes that key combination before a listener on a row sees it; the other keys are plain `keydown` listeners on the rows. A redraw puts the focus back on the row of the same file, or on the row at the same position when that file was just renamed or deleted.
 
 ## Obsidian version
 
@@ -46,4 +46,4 @@ The first time the plugin runs in a vault (there is no `data.json` yet) it adds 
 
 ## What it does not do
 
-No settings, no filters, no pinning, no clearing, no file menu on the rows, no middle-click, no network access.
+No settings, no filters, no pinning, no clearing, no file menu on the rows, no network access.
