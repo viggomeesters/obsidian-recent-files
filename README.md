@@ -34,7 +34,7 @@ There is nothing to set up and there are no settings.
 
 There is no release yet, so installing is copying three files:
 
-1. Clone this repository and build the plugin in it: `npm ci && npm run build` (needs Node.js 22.18 or later).
+1. Clone this repository (`git clone https://github.com/viggomeesters/obsidian-recent-files`) and build the plugin in it: `npm ci && npm run build` (needs Node.js 22.18 or later).
 2. Copy `main.js`, `manifest.json` and `styles.css` to `<your vault>/.obsidian/plugins/recently-opened/`.
 3. Enable **Recently Opened** under *Settings → Community plugins*. A clock tab is added to the left sidebar; open a few notes and they show up there.
 

@@ -6,6 +6,6 @@ In short: be respectful and patient, assume good intent, keep criticism about th
 
 ## Reporting
 
-Report unacceptable behaviour privately to the maintainer through the contact options on the [GitHub profile](https://github.com/viggomeesters). Reports are handled confidentially, and you get a reply within a week.
+Report unacceptable behaviour privately to the maintainer through the website or LinkedIn page linked on the [GitHub profile](https://github.com/viggomeesters). Reports are handled confidentially, and you get a reply within a week.
 
 The maintainer may remove or edit comments, commits, issues and other contributions that go against this code, and may block someone who keeps doing so.
