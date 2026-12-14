@@ -36,7 +36,7 @@ The plugin is not in Obsidian's community directory, so installing is copying th
 
 1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/viggomeesters/obsidian-recent-files/releases/latest).
 2. Put them in a new folder `<your vault>/.obsidian/plugins/recently-opened/`.
-3. Enable **Recently Opened** under *Settings → Community plugins* (needs Obsidian 1.15.1 or later). A clock tab is added to the left sidebar; open a few notes and they show up there.
+3. Restart Obsidian, turn on community plugins if it asks, and enable **Recently Opened** under *Settings → Community plugins* (needs Obsidian 1.15.1 or later). A clock tab is added to the left sidebar; open a few notes and they show up there.
 
 Closed the panel? The command **Recently Opened: Show the list** brings it back. Ctrl/Cmd-click a row to open it in a new tab. The list also works from the keyboard: Tab or the arrow keys move between rows, Enter opens the file and Ctrl/Cmd+Enter opens it in a new tab.
 

@@ -11,6 +11,8 @@ npm ci
 ./scripts/check.sh
 ```
 
+It needs Node.js 22.18 or later. `npm run build` alone writes `main.js`.
+
 Enable the pre-push hook once per clone so the check runs before every push:
 
 ```bash
