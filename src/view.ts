@@ -1,7 +1,27 @@
-import { ItemView, Keymap, Scope, type WorkspaceLeaf } from "obsidian";
+import { type App, ItemView, Keymap, Scope, type TFile, type WorkspaceLeaf } from "obsidian";
 import type RecentlyOpened from "./main.ts";
 
 export const VIEW_TYPE = "recently-opened";
+
+/** Obsidian's own drag of a vault file, as the file explorer starts it. Not in the public API. */
+interface DragManager {
+	dragFile(evt: DragEvent, file: TFile): unknown;
+	onDragStart(evt: DragEvent, data: unknown): void;
+}
+
+/**
+ * Starts the drag of a row. With Obsidian's drag manager the row behaves like a file of the
+ * file explorer (a link in an editor, a tab in the workspace, a file for other plugins).
+ * Without it the drag still carries a wikilink as plain text.
+ */
+function startDrag(app: App, evt: DragEvent, file: TFile): void {
+	const manager = (app as unknown as { dragManager?: Partial<DragManager> }).dragManager;
+	if (typeof manager?.dragFile === "function" && typeof manager.onDragStart === "function") {
+		manager.onDragStart(evt, manager.dragFile(evt, file));
+		return;
+	}
+	evt.dataTransfer?.setData("text/plain", app.fileManager.generateMarkdownLink(file, ""));
+}
 
 export class RecentView extends ItemView {
 	private readonly plugin: RecentlyOpened;
@@ -66,6 +86,8 @@ export class RecentView extends ItemView {
 			self.setAttr("data-tooltip-position", "right");
 			self.setAttr("data-path", path);
 			self.tabIndex = 0;
+			self.draggable = true;
+			self.addEventListener("dragstart", (evt) => startDrag(this.app, evt, file));
 			self.createDiv({
 				cls: "tree-item-inner recently-opened-name",
 				text: file.extension === "md" ? file.basename : file.name,
