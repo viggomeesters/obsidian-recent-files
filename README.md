@@ -32,11 +32,13 @@ There is nothing to set up and there are no settings.
 
 ## Get started
 
-The plugin is not in Obsidian's community directory, so installing is copying three files:
+The plugin is in Obsidian's [community directory](https://community.obsidian.md/plugins/recently-opened), so installing happens inside Obsidian (1.15.1 or later):
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/viggomeesters/obsidian-recent-files/releases/latest).
-2. Put them in a new folder `<your vault>/.obsidian/plugins/recently-opened/`.
-3. Restart Obsidian, turn on community plugins if it asks, and enable **Recently Opened** under *Settings → Community plugins* (needs Obsidian 1.15.1 or later). A clock tab is added to the left sidebar; open a few notes and they show up there.
+1. Open *Settings → Community plugins*, turn on community plugins if it asks, and choose **Browse**.
+2. Search for **Recently Opened** and choose **Install**, then **Enable**.
+3. A clock tab is added to the left sidebar; open a few notes and they show up there.
+
+Updates then arrive through Obsidian. To install by hand instead, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/viggomeesters/obsidian-recent-files/releases/latest), put them in a new folder `<your vault>/.obsidian/plugins/recently-opened/`, restart Obsidian and enable **Recently Opened** under *Settings → Community plugins*.
 
 Closed the panel? The command **Recently Opened: Show the list** brings it back. Ctrl/Cmd-click a row to open it in a new tab. The list also works from the keyboard: Tab or the arrow keys move between rows, Enter opens the file and Ctrl/Cmd+Enter opens it in a new tab.
 
@@ -51,6 +53,6 @@ The plugin listens to Obsidian's own events for a file being opened, renamed and
 
 ## Status and privacy
 
-Released on GitHub and in use in the maintainer's own vault; not listed in the community directory. Changes are in the [changelog](CHANGELOG.md); building from source is in [CONTRIBUTING.md](CONTRIBUTING.md).
+Released on GitHub, listed in Obsidian's [community directory](https://community.obsidian.md/plugins/recently-opened) and in use in the maintainer's own vault. Changes are in the [changelog](CHANGELOG.md); building from source is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The plugin has no network access and no telemetry. The only thing it stores is the list of paths, inside your vault. Security reports: see [SECURITY.md](SECURITY.md). Taking part: the [code of conduct](CODE_OF_CONDUCT.md). Licensed under [MIT](LICENSE).
