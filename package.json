@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-recent-files",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"private": true,
 	"description": "A sidebar list of the files you opened last.",
 	"license": "MIT",

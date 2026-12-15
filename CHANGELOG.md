@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
 ### Added
 
 - A row can be dragged like a file in the file explorer: drop it in a note for a link, or on a tab to open it there (#19).
