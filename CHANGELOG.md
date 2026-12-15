@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- A row can be dragged like a file in the file explorer: drop it in a note for a link, or on a tab to open it there (#19).
+
 ## [0.1.0] - 2026-12-14
 
 First release. Needs Obsidian 1.15.1 or later, the version the plugin is tested on (#11).

@@ -40,7 +40,7 @@ The plugin is in Obsidian's [community directory](https://community.obsidian.md/
 
 Updates then arrive through Obsidian. To install by hand instead, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/viggomeesters/obsidian-recent-files/releases/latest), put them in a new folder `<your vault>/.obsidian/plugins/recently-opened/`, restart Obsidian and enable **Recently Opened** under *Settings → Community plugins*.
 
-Closed the panel? The command **Recently Opened: Show the list** brings it back. Ctrl/Cmd-click a row to open it in a new tab. The list also works from the keyboard: Tab or the arrow keys move between rows, Enter opens the file and Ctrl/Cmd+Enter opens it in a new tab.
+Closed the panel? The command **Recently Opened: Show the list** brings it back. Ctrl/Cmd-click a row to open it in a new tab, or drag a row into a note to link to it. The list also works from the keyboard: Tab or the arrow keys move between rows, Enter opens the file and Ctrl/Cmd+Enter opens it in a new tab.
 
 ## Under the hood
 

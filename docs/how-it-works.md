@@ -32,7 +32,7 @@ The view (`src/view.ts`) draws the list from path lookups only: at most 50 calls
 
 After a delete or rename the view is redrawn once the burst of events has settled (20 ms), also when the list itself did not change: when a folder is renamed, the files in it get their new path just after the folder's own event.
 
-A click opens the file in the current tab; Ctrl/Cmd-click opens it in a new tab.
+A click opens the file in the current tab; Ctrl/Cmd-click opens it in a new tab. A row drags like a file of the file explorer: it starts the drag through the app's drag manager (not in the public API) and, when that is missing, carries a wikilink as plain text.
 
 Every row can take the keyboard focus (`tabindex="0"`), shown by an outline. Tab and Shift+Tab, or the up and down arrows, move between rows; Enter opens the focused file and Ctrl/Cmd+Enter opens it in a new tab. Ctrl/Cmd+Enter is registered on the view's own key scope, because the app takes that key combination before a listener on a row sees it; the other keys are plain `keydown` listeners on the rows. A redraw puts the focus back on the row of the same file, or on the row at the same position when that file was just renamed or deleted.
 
