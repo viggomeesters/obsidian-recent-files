@@ -1,10 +1,24 @@
 import { debounce, Plugin } from "obsidian";
-import { opened, parseStored, removed, renamed, sameList, type Stored } from "./list.ts";
+import {
+	opened,
+	parseStored,
+	parseTimes,
+	removed,
+	renamed,
+	sameList,
+	sameTimes,
+	timesFor,
+	touched,
+	type Stored,
+	type Times,
+} from "./list.ts";
 import { RecentView, VIEW_TYPE } from "./view.ts";
 
 export default class RecentlyOpened extends Plugin {
 	/** Vault paths, most recently opened first. */
 	paths: string[] = [];
+	/** When each listed path was last opened; a path without a time predates the times. */
+	times: Times = {};
 	private saving: Promise<void> = Promise.resolve();
 	/**
 	 * Redraws the open views once a burst of events has settled. Every delete and rename asks for it,
@@ -31,6 +45,7 @@ export default class RecentlyOpened extends Plugin {
 			console.error("Recently Opened: could not read the list; starting empty", error);
 		}
 		this.paths = parseStored(raw);
+		this.times = parseTimes(raw, this.paths);
 		this.register(() => this.refreshViews.cancel());
 		this.registerView(VIEW_TYPE, (leaf) => new RecentView(leaf, this));
 		this.addCommand({
@@ -42,20 +57,22 @@ export default class RecentlyOpened extends Plugin {
 		const { workspace, vault } = this.app;
 		this.registerEvent(
 			workspace.on("file-open", (file) => {
-				if (file) this.setPaths(opened(this.paths, file.path));
+				if (file) this.setPaths(opened(this.paths, file.path), touched(this.times, file.path, Date.now()));
 				// Also without a change: the highlight follows the active file.
 				this.refreshViews();
 			}),
 		);
 		this.registerEvent(
 			vault.on("delete", (file) => {
-				this.setPaths(removed(this.paths, file.path));
+				const next = removed(this.paths, file.path);
+				this.setPaths(next, timesFor(this.times, next));
 				this.refreshViews();
 			}),
 		);
 		this.registerEvent(
 			vault.on("rename", (file, oldPath) => {
-				this.setPaths(renamed(this.paths, oldPath, file.path));
+				const next = renamed(this.paths, oldPath, file.path);
+				this.setPaths(next, timesFor(this.times, next, oldPath, file.path));
 				this.refreshViews();
 			}),
 		);
@@ -84,17 +101,21 @@ export default class RecentlyOpened extends Plugin {
 		}
 		if (this.paths !== before) return;
 		this.paths = parseStored(raw);
+		this.times = parseTimes(raw, this.paths);
 		this.refreshViews();
 	}
 
-	private setPaths(next: string[]): void {
-		if (sameList(next, this.paths)) return;
+	private setPaths(next: string[], times: Times): void {
+		// The times of the new list only: an entry that dropped off the end takes its time along.
+		const kept = timesFor(times, next);
+		if (sameList(next, this.paths) && sameTimes(kept, this.times)) return;
 		this.paths = next;
+		this.times = kept;
 		this.save();
 	}
 
 	private save(): void {
-		const data: Stored = { files: this.paths };
+		const data: Stored = { files: this.paths, times: this.times };
 		// One write after the other, so an older list never lands on top of a newer one.
 		this.saving = this.saving
 			.then(() => this.saveData(data))

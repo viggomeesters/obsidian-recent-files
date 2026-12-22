@@ -1,5 +1,5 @@
-import { type App, ItemView, Keymap, Scope, SearchComponent, type TFile, type WorkspaceLeaf } from "obsidian";
-import { matchesQuery } from "./list.ts";
+import { type App, ItemView, Keymap, moment, Scope, SearchComponent, type TFile, type WorkspaceLeaf } from "obsidian";
+import { dayKey, daysAgo, matchesQuery } from "./list.ts";
 import type RecentlyOpened from "./main.ts";
 
 export const VIEW_TYPE = "recently-opened";
@@ -24,11 +24,24 @@ function startDrag(app: App, evt: DragEvent, file: TFile): void {
 	evt.dataTransfer?.setData("text/plain", app.fileManager.generateMarkdownLink(file, ""));
 }
 
+/** The heading of a day group, in the app's language for weekdays and dates. */
+function dayLabel(time: number | undefined, now: number): string {
+	if (time === undefined) return "Earlier";
+	const ago = daysAgo(time, now);
+	if (ago <= 0) return "Today";
+	if (ago === 1) return "Yesterday";
+	const date = moment(time);
+	if (ago < 7) return date.format("dddd");
+	return date.format(date.year() === moment(now).year() ? "dddd D MMMM" : "D MMMM YYYY");
+}
+
 export class RecentView extends ItemView {
 	private readonly plugin: RecentlyOpened;
 	/** The search field and the list under it; made in onOpen, so a redraw before that does nothing. */
 	private search: SearchComponent | null = null;
 	private listEl: HTMLElement | null = null;
+	/** The day the headings were drawn on; after midnight "Today" has to become "Yesterday". */
+	private drawnDay = "";
 
 	constructor(leaf: WorkspaceLeaf, plugin: RecentlyOpened) {
 		super(leaf);
@@ -73,6 +86,11 @@ export class RecentView extends ItemView {
 		this.search = search;
 		this.listEl = this.contentEl.createDiv({ cls: "recently-opened-list" });
 		this.renderList();
+		this.registerInterval(
+			window.setInterval(() => {
+				if (dayKey(Date.now()) !== this.drawnDay) this.renderList();
+			}, 60_000),
+		);
 	}
 
 	private firstRow(): HTMLElement | null {
@@ -119,6 +137,10 @@ export class RecentView extends ItemView {
 		const rows: HTMLElement[] = [];
 		el.empty();
 		const active = this.app.workspace.getActiveFile()?.path;
+		const now = Date.now();
+		this.drawnDay = dayKey(now);
+		// The list is newest first, so each day is one run of rows; a heading starts each run that has a row to show.
+		let day: string | null = null;
 		let listed = 0;
 		for (const path of this.plugin.paths) {
 			const file = this.app.vault.getFileByPath(path);
@@ -126,6 +148,12 @@ export class RecentView extends ItemView {
 			listed++;
 			const name = file.extension === "md" ? file.basename : file.name;
 			if (!matchesQuery(name, query)) continue;
+			const time = this.plugin.times[path];
+			const key = dayKey(time);
+			if (key !== day) {
+				day = key;
+				el.createDiv({ cls: "recently-opened-day", text: dayLabel(time, now) });
+			}
 			const row = el.createDiv({ cls: "tree-item" });
 			const self = row.createDiv({ cls: "tree-item-self is-clickable recently-opened-row" });
 			self.toggleClass("is-active", path === active);
@@ -139,6 +167,7 @@ export class RecentView extends ItemView {
 				cls: "tree-item-inner recently-opened-name",
 				text: name,
 			});
+			if (time !== undefined) self.createDiv({ cls: "recently-opened-time", text: moment(time).format("LT") });
 			self.addEventListener("click", (evt) => {
 				void this.app.workspace.getLeaf(Keymap.isModEvent(evt)).openFile(file);
 			});

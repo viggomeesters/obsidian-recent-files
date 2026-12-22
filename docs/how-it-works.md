@@ -6,17 +6,20 @@
 
 ```json
 {
-  "files": ["Trip to Lisbon.md", "recipes/Sourdough recipe.md"]
+  "files": ["Trip to Lisbon.md", "recipes/Sourdough recipe.md"],
+  "times": { "Trip to Lisbon.md": 1797926400000, "recipes/Sourdough recipe.md": 1797840000000 }
 }
 ```
 
-The list holds at most 50 paths (`MAX_FILES` in `src/list.ts`). There is no setting for it. The file is written each time the list changes, one write after the other.
+`times` holds, per listed path, when it was last opened (milliseconds since 1970). It came in a later version: data without it still reads, and a path without a time shows under **Earlier** until it is opened again. An older version of the plugin reads `files` and ignores `times`.
+
+The list holds at most 250 paths (`MAX_FILES` in `src/list.ts`). There is no setting for it. The file is written each time the list or a time changes, one write after the other. A time is kept to the minute: opening or focusing the same file again within the same minute writes nothing.
 
 ## Events
 
 | Event | What happens to the list |
 | --- | --- |
-| A file is opened, or its already open tab gets the focus (`workspace` `file-open`) | Its path moves to the top; it is listed once. Past 50, the oldest path drops off. |
+| A file is opened, or its already open tab gets the focus (`workspace` `file-open`) | Its path moves to the top with the current time; it is listed once. Past 250, the oldest path drops off with its time. |
 | A file is renamed or moved (`vault` `rename`) | Its path is replaced in place, so the row keeps its position. |
 | A folder is renamed or moved | Every listed path inside it gets the new folder path. |
 | A file or folder is deleted (`vault` `delete`) | The path, and every listed path inside the folder, is removed. |
@@ -28,7 +31,9 @@ The rules are pure functions in `src/list.ts`, free of Obsidian, with tests in `
 
 ## The view
 
-The view (`src/view.ts`) draws the list from path lookups only: at most 50 calls to `vault.getFileByPath`. It never lists the vault or reads a file. A path that is not a file at that moment is skipped, so a file deleted while Obsidian was closed shows no row. Its path stays in `data.json` until it drops off the end: on a device whose files are still syncing, "not here yet" must not erase the list for every device. The row of the active file is highlighted.
+The view (`src/view.ts`) draws the list from path lookups only: at most 250 calls to `vault.getFileByPath`. It never lists the vault or reads a file. A path that is not a file at that moment is skipped, so a file deleted while Obsidian was closed shows no row. Its path stays in `data.json` until it drops off the end: on a device whose files are still syncing, "not here yet" must not erase the list for every device. The row of the active file is highlighted.
+
+Rows are grouped by the local day they were last opened: **Today**, **Yesterday**, the weekday within the past week, then the date (in the app's language, through Obsidian's `moment`). Because the list is newest first, each day is one run of rows, and a heading is drawn only above a run that has a row to show, so the search hides empty days. Each row shows the time on the right. Once a minute the view checks whether the date changed and then redraws, so after midnight Today becomes Yesterday.
 
 After a delete or rename the view is redrawn once the burst of events has settled (20 ms), also when the list itself did not change: when a folder is renamed, the files in it get their new path just after the folder's own event.
 
