@@ -169,7 +169,7 @@ export class RecentView extends ItemView {
 				cls: "tree-item-inner recently-opened-name",
 				text: name,
 			});
-			if (time !== undefined) self.createDiv({ cls: "recently-opened-time", text: moment(time).format("LT") });
+			if (time !== undefined) self.createDiv({ cls: "recently-opened-time", text: moment(time).format("HH:mm") });
 			self.addEventListener("click", (evt) => {
 				void this.app.workspace.getLeaf(Keymap.isModEvent(evt)).openFile(file);
 			});
