@@ -7,6 +7,7 @@ import {
 	renamed,
 	sameList,
 	sameTimes,
+	timeOf,
 	timesFor,
 	touched,
 	type Stored,
@@ -57,7 +58,13 @@ export default class RecentlyOpened extends Plugin {
 		const { workspace, vault } = this.app;
 		this.registerEvent(
 			workspace.on("file-open", (file) => {
-				if (file) this.setPaths(opened(this.paths, file.path), touched(this.times, file.path, Date.now()));
+				if (file) {
+					// Never older than the row on top (a clock set back, or a device whose clock is behind),
+					// so the list stays newest first and each day stays one group.
+					const top = this.paths[0] === undefined ? undefined : timeOf(this.times, this.paths[0]);
+					const now = Math.max(Date.now(), top ?? 0);
+					this.setPaths(opened(this.paths, file.path), touched(this.times, file.path, now));
+				}
 				// Also without a change: the highlight follows the active file.
 				this.refreshViews();
 			}),

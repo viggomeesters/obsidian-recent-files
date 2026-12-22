@@ -10,7 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
-- The list keeps up to 250 files instead of 50, shows the time each file was last opened and groups the rows by day: Today, Yesterday, the weekday within the past week, then the date. Files from before this version sit under Earlier until they are opened again (#26).
+- The list keeps up to 250 files instead of 50, shows the time each file was last opened and groups the rows by day: Today, Yesterday, the weekday within the past week, then the date. Files from before this version sit under Earlier until they are opened again. Update the plugin on every synced device together: an older version writes the list back without times and cut to 50 (#26).
 
 ## [0.2.0] - 2026-12-15
 

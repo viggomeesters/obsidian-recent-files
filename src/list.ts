@@ -20,6 +20,15 @@ export function parseStored(raw: unknown): string[] {
 	return [...new Set(paths)].slice(0, MAX_FILES);
 }
 
+function own(times: object, path: string): boolean {
+	return Object.prototype.hasOwnProperty.call(times, path);
+}
+
+/** The time of `path`, if it has one (a path named like an object property, such as `constructor`, included). */
+export function timeOf(times: Times, path: string): number | undefined {
+	return own(times, path) ? times[path] : undefined;
+}
+
 /** Reads the stored times: finite positive numbers only, and only for paths that are listed. */
 export function parseTimes(raw: unknown, paths: readonly string[]): Times {
 	if (typeof raw !== "object" || raw === null || !("times" in raw)) return {};
@@ -27,6 +36,7 @@ export function parseTimes(raw: unknown, paths: readonly string[]): Times {
 	if (typeof stored !== "object" || stored === null || Array.isArray(stored)) return {};
 	const times: Times = {};
 	for (const path of paths) {
+		if (!own(stored, path)) continue;
 		const time: unknown = (stored as Record<string, unknown>)[path];
 		if (typeof time === "number" && Number.isFinite(time) && time > 0) times[path] = time;
 	}
@@ -35,15 +45,19 @@ export function parseTimes(raw: unknown, paths: readonly string[]): Times {
 
 /**
  * The file at `path` was opened at `now`: the times after that. The same object comes back when the time
- * stays in the same minute (the rows show minutes), so switching between open tabs does not write each time.
+ * stays in the same minute (the rows show minutes), so focusing the file on top again does not write each time.
  */
 export function touched(times: Times, path: string, now: number): Times {
-	const before = times[path];
+	const before = timeOf(times, path);
 	if (before !== undefined && Math.floor(before / 60_000) === Math.floor(now / 60_000)) return times;
 	return { ...times, [path]: now };
 }
 
-/** The times that belong to the listed paths; after a rename the time moves along with its path. */
+/**
+ * The times that belong to the listed paths; after a rename the time moves along with its path.
+ * When a file is renamed onto a listed path, the newer of the two times stays: the row that remains is the
+ * higher one in the list (see `renamed`), and the list is newest first.
+ */
 export function timesFor(times: Times, paths: readonly string[], oldPath?: string, newPath?: string): Times {
 	const moved: Times = {};
 	for (const [path, time] of Object.entries(times)) {
@@ -52,17 +66,20 @@ export function timesFor(times: Times, paths: readonly string[], oldPath?: strin
 			if (path === oldPath) to = newPath;
 			else if (isInside(path, oldPath)) to = newPath + path.slice(oldPath.length);
 		}
-		// A moved time wins over one that already sat at its new path, like the moved entry does in `renamed`.
-		if (to !== path || moved[to] === undefined) moved[to] = time;
+		const other = timeOf(moved, to);
+		moved[to] = other === undefined ? time : Math.max(other, time);
 	}
 	const kept: Times = {};
-	for (const path of paths) if (moved[path] !== undefined) kept[path] = moved[path];
+	for (const path of paths) {
+		const time = timeOf(moved, path);
+		if (time !== undefined) kept[path] = time;
+	}
 	return kept;
 }
 
 export function sameTimes(a: Times, b: Times): boolean {
 	const keys = Object.keys(a);
-	return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
+	return keys.length === Object.keys(b).length && keys.every((k) => timeOf(b, k) === a[k]);
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -103,7 +120,7 @@ export function removed(paths: readonly string[], path: string): string[] {
 
 /**
  * The file or folder at `oldPath` now lives at `newPath`: entries keep their place under the new path.
- * An entry that already had the new path (a file moved over a listed one) is dropped, so nothing shows twice.
+ * When a file is moved over a listed one, the two become one row at the higher of their two places, so nothing shows twice.
  */
 export function renamed(paths: readonly string[], oldPath: string, newPath: string): string[] {
 	const moved = paths.map((p) => {

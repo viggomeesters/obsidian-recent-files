@@ -1,5 +1,5 @@
 import { type App, ItemView, Keymap, moment, Scope, SearchComponent, type TFile, type WorkspaceLeaf } from "obsidian";
-import { dayKey, daysAgo, matchesQuery } from "./list.ts";
+import { dayKey, daysAgo, matchesQuery, timeOf } from "./list.ts";
 import type RecentlyOpened from "./main.ts";
 
 export const VIEW_TYPE = "recently-opened";
@@ -135,6 +135,8 @@ export class RecentView extends ItemView {
 			? Array.from(el.querySelectorAll(".recently-opened-row")).indexOf(focused)
 			: -1;
 		const rows: HTMLElement[] = [];
+		// Emptying the list scrolls it to the top; a redraw keeps the place the user scrolled to.
+		const scrollTop = el.scrollTop;
 		el.empty();
 		const active = this.app.workspace.getActiveFile()?.path;
 		const now = Date.now();
@@ -148,7 +150,7 @@ export class RecentView extends ItemView {
 			listed++;
 			const name = file.extension === "md" ? file.basename : file.name;
 			if (!matchesQuery(name, query)) continue;
-			const time = this.plugin.times[path];
+			const time = timeOf(this.plugin.times, path);
 			const key = dayKey(time);
 			if (key !== day) {
 				day = key;
@@ -190,6 +192,7 @@ export class RecentView extends ItemView {
 			// No row left (the filter hides them all): the focus goes back to the search field.
 			(target ?? this.search?.inputEl)?.focus({ preventScroll: true });
 		}
+		el.scrollTop = scrollTop;
 		if (listed === 0) el.createDiv({ cls: "pane-empty", text: "No files opened yet." });
 		else if (rows.length === 0) el.createDiv({ cls: "pane-empty", text: "No matching files." });
 	}

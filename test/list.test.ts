@@ -12,6 +12,7 @@ import {
 	renamed,
 	sameList,
 	sameTimes,
+	timeOf,
 	timesFor,
 	touched,
 } from "../src/list.ts";
@@ -152,4 +153,18 @@ test("days ago count local calendar days, not 24-hour spans", () => {
 test("a row's day group is its local date, or empty without a time", () => {
 	assert.equal(dayKey(new Date(2026, 0, 5, 23, 59).getTime()), "2026-01-05");
 	assert.equal(dayKey(undefined), "");
+});
+
+test("a rename onto a listed path keeps the newer time, so the list stays newest first", () => {
+	const paths = renamed(["a.md", "x.md", "b.md"], "b.md", "a.md");
+	assert.deepEqual(paths, ["a.md", "x.md"]);
+	assert.deepEqual(timesFor({ "a.md": 10, "x.md": 8, "b.md": 5 }, paths, "b.md", "a.md"), { "a.md": 10, "x.md": 8 });
+});
+
+test("a path named like an object property has no time until it gets one", () => {
+	assert.equal(timeOf({}, "constructor"), undefined);
+	assert.deepEqual(parseTimes({ files: ["constructor"], times: {} }, ["constructor"]), {});
+	assert.deepEqual(timesFor({ constructor: 5 }, ["constructor"]), { constructor: 5 });
+	assert.deepEqual(timesFor({}, ["toString"]), {});
+	assert.deepEqual(touched({}, "constructor", 60_000), { constructor: 60_000 });
 });

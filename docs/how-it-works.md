@@ -11,9 +11,9 @@
 }
 ```
 
-`times` holds, per listed path, when it was last opened (milliseconds since 1970). It came in a later version: data without it still reads, and a path without a time shows under **Earlier** until it is opened again. An older version of the plugin reads `files` and ignores `times`.
+`times` holds, per listed path, when it was last opened (milliseconds since 1970). It came in a later version: data without it still reads, and a path without a time shows under **Earlier** until it is opened again. An older version of the plugin (0.2.0 or earlier) reads `files` but writes it back without `times` and cut to 50 paths on its next change. Through a sync service that erases the times and 200 paths on every device, so update the plugin on all synced devices together.
 
-The list holds at most 250 paths (`MAX_FILES` in `src/list.ts`). There is no setting for it. The file is written each time the list or a time changes, one write after the other. A time is kept to the minute: opening or focusing the same file again within the same minute writes nothing.
+The list holds at most 250 paths (`MAX_FILES` in `src/list.ts`). There is no setting for it. The file is written each time the list or a time changes, one write after the other. A time is kept to the minute: focusing the file that is already on top again within the same minute writes nothing. A new time is never older than the time on top (a clock set back, or a device whose clock is behind), so the list stays newest first.
 
 ## Events
 
@@ -41,7 +41,7 @@ A click opens the file in the current tab; Ctrl/Cmd-click opens it in a new tab.
 
 A search field (Obsidian's own `SearchComponent`) sits above the list. Typing redraws only the list, never the field, so the caret stays put. A row is shown when every word of the query occurs in its shown name, without regard to case (`matchesQuery` in `src/list.ts`); an empty field shows the whole list. The filter looks only at the listed paths, never the vault. Escape empties a filled field (an empty one leaves the key to the app), the down arrow moves to the first row, Enter opens the first row and Ctrl/Cmd+Enter opens it in a new tab; the up arrow on the first row goes back to the field. The query lives only in the open view and is not stored.
 
-Every row can take the keyboard focus (`tabindex="0"`), shown by an outline. Tab and Shift+Tab, or the up and down arrows, move between rows; Enter opens the focused file and Ctrl/Cmd+Enter opens it in a new tab. Ctrl/Cmd+Enter is registered on the view's own key scope, because the app takes that key combination before a listener on a row sees it; the other keys are plain `keydown` listeners on the rows. A redraw puts the focus back on the row of the same file, or on the row at the same position when that file was just renamed or deleted.
+Every row can take the keyboard focus (`tabindex="0"`), shown by an outline. Tab and Shift+Tab, or the up and down arrows, move between rows; Enter opens the focused file and Ctrl/Cmd+Enter opens it in a new tab. Ctrl/Cmd+Enter is registered on the view's own key scope, because the app takes that key combination before a listener on a row sees it; the other keys are plain `keydown` listeners on the rows. A redraw keeps the scroll position and puts the focus back on the row of the same file, or on the row at the same position when that file was just renamed or deleted.
 
 ## Obsidian version
 
