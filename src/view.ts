@@ -81,14 +81,16 @@ export class RecentView extends ItemView {
 
 	private onSearchKey(evt: KeyboardEvent): void {
 		const search = this.search;
-		if (!search) return;
+		// A key that confirms an input method's composition is not a command.
+		if (!search || evt.isComposing) return;
 		if (evt.key === "Escape") {
 			// Only a filled field takes Escape; an empty one leaves it to the app.
 			if (search.getValue() === "") return;
 			evt.preventDefault();
 			evt.stopPropagation();
 			search.setValue("");
-			this.renderList();
+			// The same path as the clear button: it updates the button and calls onChange, which redraws.
+			search.onChanged();
 		} else if (evt.key === "ArrowDown") {
 			evt.preventDefault();
 			this.firstRow()?.focus();
@@ -156,7 +158,8 @@ export class RecentView extends ItemView {
 		}
 		if (hadFocus) {
 			const target = rows.find((r) => r.getAttribute("data-path") === focusedPath) ?? rows[Math.min(focusedIndex, rows.length - 1)];
-			target?.focus({ preventScroll: true });
+			// No row left (the filter hides them all): the focus goes back to the search field.
+			(target ?? this.search?.inputEl)?.focus({ preventScroll: true });
 		}
 		if (listed === 0) el.createDiv({ cls: "pane-empty", text: "No files opened yet." });
 		else if (rows.length === 0) el.createDiv({ cls: "pane-empty", text: "No matching files." });
