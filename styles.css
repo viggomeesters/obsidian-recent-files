@@ -10,3 +10,21 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+
+/* The search field stays at the top; only the list under it scrolls. */
+.recently-opened.view-content {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.recently-opened-search {
+	flex: 0 0 auto;
+	padding-bottom: var(--size-4-2);
+}
+
+.recently-opened-list {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+}

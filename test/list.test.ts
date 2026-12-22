@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_FILES, opened, parseStored, removed, renamed, sameList } from "../src/list.ts";
+import { MAX_FILES, matchesQuery, opened, parseStored, removed, renamed, sameList } from "../src/list.ts";
 
 test("an opened file goes to the top", () => {
 	assert.deepEqual(opened(["a.md", "b.md"], "c.md"), ["c.md", "a.md", "b.md"]);
@@ -61,4 +61,24 @@ test("lists compare by content and order", () => {
 	assert.ok(sameList(["a", "b"], ["a", "b"]));
 	assert.ok(!sameList(["a", "b"], ["b", "a"]));
 	assert.ok(!sameList(["a"], ["a", "b"]));
+});
+
+test("an empty or blank query matches every name", () => {
+	assert.ok(matchesQuery("Trip to Lisbon", ""));
+	assert.ok(matchesQuery("Trip to Lisbon", "   "));
+});
+
+test("the query ignores case", () => {
+	assert.ok(matchesQuery("Trip to Lisbon", "lisBON"));
+	assert.ok(matchesQuery("trip to lisbon", "TRIP"));
+});
+
+test("every word of the query must occur in the name, in any order", () => {
+	assert.ok(matchesQuery("Sourdough recipe", "recipe sour"));
+	assert.ok(!matchesQuery("Sourdough recipe", "recipe rye"));
+	assert.ok(matchesQuery("Sourdough recipe", "  sour   dough  "));
+});
+
+test("a name without the query does not match", () => {
+	assert.ok(!matchesQuery("Trip to Lisbon", "porto"));
 });

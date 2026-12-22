@@ -42,6 +42,8 @@ Updates then arrive through Obsidian. To install by hand instead, download `main
 
 Closed the panel? The command **Recently Opened: Show the list** brings it back. Ctrl/Cmd-click a row to open it in a new tab, or drag a row into a note to link to it. The list also works from the keyboard: Tab or the arrow keys move between rows, Enter opens the file and Ctrl/Cmd+Enter opens it in a new tab.
 
+The search field at the top filters the list while you type. It looks only in the recently opened files, by name and without regard to case; with several words, a file must contain all of them. Escape empties the field, the down arrow moves to the first match and Enter opens it.
+
 ## Under the hood
 
 The plugin listens to Obsidian's own events for a file being opened, renamed and deleted, and keeps an ordered list of at most 50 vault paths in its `data.json`. It has no runtime dependencies and no settings, and never lists or reads your files.
