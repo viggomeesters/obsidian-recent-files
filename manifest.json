@@ -1,7 +1,7 @@
 {
   "id": "recently-opened",
   "name": "Recently Opened",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "minAppVersion": "1.15.1",
   "description": "A sidebar list of the files you opened last.",
   "author": "viggomeesters",
