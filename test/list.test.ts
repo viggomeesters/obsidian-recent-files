@@ -1,6 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_FILES, matchesQuery, opened, parseStored, removed, renamed, sameList } from "../src/list.ts";
+import {
+	dayKey,
+	daysAgo,
+	MAX_FILES,
+	matchesQuery,
+	opened,
+	parseStored,
+	parseTimes,
+	removed,
+	renamed,
+	sameList,
+	sameTimes,
+	timeOf,
+	timesFor,
+	touched,
+} from "../src/list.ts";
 
 test("an opened file goes to the top", () => {
 	assert.deepEqual(opened(["a.md", "b.md"], "c.md"), ["c.md", "a.md", "b.md"]);
@@ -81,4 +96,75 @@ test("every word of the query must occur in the name, in any order", () => {
 
 test("a name without the query does not match", () => {
 	assert.ok(!matchesQuery("Trip to Lisbon", "porto"));
+});
+
+test("the list keeps up to 250 files", () => {
+	assert.equal(MAX_FILES, 250);
+});
+
+test("stored times are read for listed paths only, and only as positive numbers", () => {
+	const raw = { files: ["a.md", "b.md", "c.md"], times: { "a.md": 1000, "b.md": "x", "c.md": -1, "gone.md": 5 } };
+	assert.deepEqual(parseTimes(raw, ["a.md", "b.md", "c.md"]), { "a.md": 1000 });
+});
+
+test("data from before the times gives no times", () => {
+	for (const raw of [{ files: ["a.md"] }, { files: ["a.md"], times: [] }, { files: ["a.md"], times: null }, null])
+		assert.deepEqual(parseTimes(raw, ["a.md"]), {});
+});
+
+test("opening a file sets its time, but not again within the same minute", () => {
+	const minute = 60_000;
+	const first = touched({}, "a.md", 10 * minute + 5_000);
+	assert.deepEqual(first, { "a.md": 10 * minute + 5_000 });
+	assert.equal(touched(first, "a.md", 10 * minute + 50_000), first);
+	assert.deepEqual(touched(first, "a.md", 11 * minute), { "a.md": 11 * minute });
+});
+
+test("times follow the list: a removed path loses its time", () => {
+	assert.deepEqual(timesFor({ "a.md": 1, "b.md": 2 }, ["b.md"]), { "b.md": 2 });
+});
+
+test("a renamed file or folder keeps its times under the new path", () => {
+	const times = { "a.md": 1, "old/b.md": 2, "older/c.md": 3 };
+	const paths = ["new.md", "new/b.md", "older/c.md"];
+	assert.deepEqual(timesFor(times, paths, "a.md", "new.md"), { "new.md": 1, "older/c.md": 3 });
+	assert.deepEqual(timesFor(times, paths, "old", "new"), { "new/b.md": 2, "older/c.md": 3 });
+});
+
+test("a rename onto a listed path keeps the time of the moved file", () => {
+	assert.deepEqual(timesFor({ "a.md": 1, "b.md": 2 }, ["a.md"], "b.md", "a.md"), { "a.md": 2 });
+	assert.deepEqual(timesFor({ "b.md": 2, "a.md": 1 }, ["a.md"], "b.md", "a.md"), { "a.md": 2 });
+});
+
+test("times compare by content", () => {
+	assert.ok(sameTimes({ a: 1, b: 2 }, { b: 2, a: 1 }));
+	assert.ok(!sameTimes({ a: 1 }, { a: 2 }));
+	assert.ok(!sameTimes({ a: 1 }, { a: 1, b: 2 }));
+});
+
+test("days ago count local calendar days, not 24-hour spans", () => {
+	const now = new Date(2026, 11, 22, 0, 30).getTime();
+	assert.equal(daysAgo(new Date(2026, 11, 22, 0, 5).getTime(), now), 0);
+	assert.equal(daysAgo(new Date(2026, 11, 21, 23, 55).getTime(), now), 1);
+	assert.equal(daysAgo(new Date(2026, 11, 15, 12, 0).getTime(), now), 7);
+	assert.equal(daysAgo(new Date(2026, 2, 28, 12, 0).getTime(), new Date(2026, 2, 30, 12, 0).getTime()), 2);
+});
+
+test("a row's day group is its local date, or empty without a time", () => {
+	assert.equal(dayKey(new Date(2026, 0, 5, 23, 59).getTime()), "2026-01-05");
+	assert.equal(dayKey(undefined), "");
+});
+
+test("a rename onto a listed path keeps the newer time, so the list stays newest first", () => {
+	const paths = renamed(["a.md", "x.md", "b.md"], "b.md", "a.md");
+	assert.deepEqual(paths, ["a.md", "x.md"]);
+	assert.deepEqual(timesFor({ "a.md": 10, "x.md": 8, "b.md": 5 }, paths, "b.md", "a.md"), { "a.md": 10, "x.md": 8 });
+});
+
+test("a path named like an object property has no time until it gets one", () => {
+	assert.equal(timeOf({}, "constructor"), undefined);
+	assert.deepEqual(parseTimes({ files: ["constructor"], times: {} }, ["constructor"]), {});
+	assert.deepEqual(timesFor({ constructor: 5 }, ["constructor"]), { constructor: 5 });
+	assert.deepEqual(timesFor({}, ["toString"]), {});
+	assert.deepEqual(touched({}, "constructor", 60_000), { constructor: 60_000 });
 });

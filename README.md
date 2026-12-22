@@ -24,7 +24,7 @@ You were just in a note, opened three others, and now you want the first one bac
 
 Recently Opened keeps a short list in the sidebar of the files you opened last, newest on top:
 
-- **Go back in one click.** The last 50 files you opened are always in the same place.
+- **Go back in one click.** The last 250 files you opened are always in the same place, grouped by day with the time you opened each one.
 - **The list stays true.** Rename or move a file and its row follows; delete a file and its row is gone.
 - **It is still there tomorrow.** The list survives closing and reopening Obsidian.
 
@@ -46,7 +46,7 @@ The search field at the top filters the list while you type. It looks only in th
 
 ## Under the hood
 
-The plugin listens to Obsidian's own events for a file being opened, renamed and deleted, and keeps an ordered list of at most 50 vault paths in its `data.json`. It has no runtime dependencies and no settings, and never lists or reads your files.
+The plugin listens to Obsidian's own events for a file being opened, renamed and deleted, and keeps an ordered list of at most 250 vault paths, with the time each was last opened, in its `data.json`. It has no runtime dependencies and no settings, and never lists or reads your files.
 
 - [How it works](docs/how-it-works.md): the events, the list rules and what is stored.
 - [Screenshots](docs/screenshots.md): how the images on this page are made.
