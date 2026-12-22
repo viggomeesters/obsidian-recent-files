@@ -34,6 +34,8 @@ After a delete or rename the view is redrawn once the burst of events has settle
 
 A click opens the file in the current tab; Ctrl/Cmd-click opens it in a new tab. A row drags like a file of the file explorer: it starts the drag through the app's drag manager (not in the public API) and, when that is missing, carries a wikilink as plain text.
 
+A search field (Obsidian's own `SearchComponent`) sits above the list. Typing redraws only the list, never the field, so the caret stays put. A row is shown when every word of the query occurs in its shown name, without regard to case (`matchesQuery` in `src/list.ts`); an empty field shows the whole list. The filter looks only at the listed paths, never the vault. Escape empties a filled field (an empty one leaves the key to the app), the down arrow moves to the first row, Enter opens the first row and Ctrl/Cmd+Enter opens it in a new tab; the up arrow on the first row goes back to the field. The query lives only in the open view and is not stored.
+
 Every row can take the keyboard focus (`tabindex="0"`), shown by an outline. Tab and Shift+Tab, or the up and down arrows, move between rows; Enter opens the focused file and Ctrl/Cmd+Enter opens it in a new tab. Ctrl/Cmd+Enter is registered on the view's own key scope, because the app takes that key combination before a listener on a row sees it; the other keys are plain `keydown` listeners on the rows. A redraw puts the focus back on the row of the same file, or on the row at the same position when that file was just renamed or deleted.
 
 ## Obsidian version

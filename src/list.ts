@@ -46,3 +46,15 @@ export function renamed(paths: readonly string[], oldPath: string, newPath: stri
 export function sameList(a: readonly string[], b: readonly string[]): boolean {
 	return a.length === b.length && a.every((p, i) => p === b[i]);
 }
+
+/**
+ * Whether a shown file name matches the search field: every word of the query occurs in the name,
+ * in any order and without regard to case. An empty or blank query matches every name.
+ */
+export function matchesQuery(name: string, query: string): boolean {
+	const lower = name.toLowerCase();
+	return query
+		.toLowerCase()
+		.split(/\s+/)
+		.every((word) => lower.includes(word));
+}

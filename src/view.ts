@@ -1,4 +1,5 @@
-import { type App, ItemView, Keymap, Scope, type TFile, type WorkspaceLeaf } from "obsidian";
+import { type App, ItemView, Keymap, Scope, SearchComponent, type TFile, type WorkspaceLeaf } from "obsidian";
+import { matchesQuery } from "./list.ts";
 import type RecentlyOpened from "./main.ts";
 
 export const VIEW_TYPE = "recently-opened";
@@ -25,6 +26,9 @@ function startDrag(app: App, evt: DragEvent, file: TFile): void {
 
 export class RecentView extends ItemView {
 	private readonly plugin: RecentlyOpened;
+	/** The search field and the list under it; made in onOpen, so a redraw before that does nothing. */
+	private search: SearchComponent | null = null;
+	private listEl: HTMLElement | null = null;
 
 	constructor(leaf: WorkspaceLeaf, plugin: RecentlyOpened) {
 		super(leaf);
@@ -34,7 +38,9 @@ export class RecentView extends ItemView {
 		this.scope = new Scope(this.app.scope);
 		this.scope.register(["Mod"], "Enter", () => {
 			const focused = this.contentEl.doc.activeElement;
-			const path = focused && this.contentEl.contains(focused) ? focused.getAttribute("data-path") : null;
+			// In the search field the key combination opens the first match, like Enter does.
+			const row = focused === this.search?.inputEl ? this.firstRow() : focused;
+			const path = row && this.contentEl.contains(row) ? row.getAttribute("data-path") : null;
 			const file = path === null ? null : this.app.vault.getFileByPath(path);
 			// No row has the focus: the key combination does nothing here (it is still taken).
 			if (!file) return;
@@ -56,13 +62,50 @@ export class RecentView extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
+		this.contentEl.empty();
 		this.contentEl.addClass("recently-opened");
+		// The field is drawn once and never redrawn, so it keeps the focus and the caret while the list changes.
+		const search = new SearchComponent(this.contentEl.createDiv({ cls: "recently-opened-search" }));
+		search.setPlaceholder("Search recent files");
+		search.inputEl.setAttr("aria-label", "Search recently opened files");
+		search.onChange(() => this.renderList());
+		search.inputEl.addEventListener("keydown", (evt) => this.onSearchKey(evt));
+		this.search = search;
+		this.listEl = this.contentEl.createDiv({ cls: "recently-opened-list" });
 		this.renderList();
 	}
 
-	/** Draws the whole list again; at most MAX_FILES path lookups, no vault listing. */
+	private firstRow(): HTMLElement | null {
+		return this.listEl?.querySelector<HTMLElement>(".recently-opened-row") ?? null;
+	}
+
+	private onSearchKey(evt: KeyboardEvent): void {
+		const search = this.search;
+		if (!search) return;
+		if (evt.key === "Escape") {
+			// Only a filled field takes Escape; an empty one leaves it to the app.
+			if (search.getValue() === "") return;
+			evt.preventDefault();
+			evt.stopPropagation();
+			search.setValue("");
+			this.renderList();
+		} else if (evt.key === "ArrowDown") {
+			evt.preventDefault();
+			this.firstRow()?.focus();
+		} else if (evt.key === "Enter" && !evt.shiftKey && !evt.altKey && !evt.ctrlKey && !evt.metaKey) {
+			// Plain Enter opens the first match; with Ctrl/Cmd it goes to the view's scope instead.
+			evt.preventDefault();
+			const path = this.firstRow()?.getAttribute("data-path");
+			const file = path ? this.app.vault.getFileByPath(path) : null;
+			if (file) void this.app.workspace.getLeaf(false).openFile(file);
+		}
+	}
+
+	/** Draws the list again, filtered by the search field; at most MAX_FILES path lookups, no vault listing. */
 	renderList(): void {
-		const el = this.contentEl;
+		const el = this.listEl;
+		if (!el) return;
+		const query = this.search?.getValue() ?? "";
 		// A redraw must not take the keyboard focus away from the list.
 		// It goes back to the row of the same file, or (the file was renamed or deleted) the same position.
 		const focused = el.doc.activeElement;
@@ -74,11 +117,13 @@ export class RecentView extends ItemView {
 		const rows: HTMLElement[] = [];
 		el.empty();
 		const active = this.app.workspace.getActiveFile()?.path;
-		let shown = 0;
+		let listed = 0;
 		for (const path of this.plugin.paths) {
 			const file = this.app.vault.getFileByPath(path);
 			if (!file) continue;
-			shown++;
+			listed++;
+			const name = file.extension === "md" ? file.basename : file.name;
+			if (!matchesQuery(name, query)) continue;
 			const row = el.createDiv({ cls: "tree-item" });
 			const self = row.createDiv({ cls: "tree-item-self is-clickable recently-opened-row" });
 			self.toggleClass("is-active", path === active);
@@ -90,7 +135,7 @@ export class RecentView extends ItemView {
 			self.addEventListener("dragstart", (evt) => startDrag(this.app, evt, file));
 			self.createDiv({
 				cls: "tree-item-inner recently-opened-name",
-				text: file.extension === "md" ? file.basename : file.name,
+				text: name,
 			});
 			self.addEventListener("click", (evt) => {
 				void this.app.workspace.getLeaf(Keymap.isModEvent(evt)).openFile(file);
@@ -102,7 +147,9 @@ export class RecentView extends ItemView {
 					void this.app.workspace.getLeaf(false).openFile(file);
 				} else if (evt.key === "ArrowDown" || evt.key === "ArrowUp") {
 					evt.preventDefault();
-					rows[rows.indexOf(self) + (evt.key === "ArrowDown" ? 1 : -1)]?.focus();
+					const index = rows.indexOf(self) + (evt.key === "ArrowDown" ? 1 : -1);
+					// Up from the first row goes back to the search field.
+					(index < 0 ? this.search?.inputEl : rows[index])?.focus();
 				}
 			});
 			rows.push(self);
@@ -111,6 +158,7 @@ export class RecentView extends ItemView {
 			const target = rows.find((r) => r.getAttribute("data-path") === focusedPath) ?? rows[Math.min(focusedIndex, rows.length - 1)];
 			target?.focus({ preventScroll: true });
 		}
-		if (shown === 0) el.createDiv({ cls: "pane-empty", text: "No files opened yet." });
+		if (listed === 0) el.createDiv({ cls: "pane-empty", text: "No files opened yet." });
+		else if (rows.length === 0) el.createDiv({ cls: "pane-empty", text: "No matching files." });
 	}
 }
